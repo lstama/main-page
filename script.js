@@ -94,3 +94,93 @@ window.addEventListener('resize', adjustHeight);
 const ro = new ResizeObserver(() => adjustHeight());
 ro.observe(front);
 ro.observe(back);
+
+
+// Availability probe for non-static projects.
+// A homelab service can be behind Cloudflare with a dead tunnel: the link "works"
+// but the page never loads. Clicking such a project first loads a tiny image from
+// the same host (cache-busted) and only follows the link once that image loads.
+const PROBE_TIMEOUT_MS = 4000;
+
+function probeUrl(src) {
+  const separator = src.indexOf("?") === -1 ? "?" : "&";
+  return src + separator + "probe=" + Date.now();
+}
+
+function showOffline(link, status, target) {
+  status.textContent = "";
+  status.hidden = false;
+
+  const message = document.createElement("span");
+  message.textContent = link.textContent.trim() + " looks offline (homelab unreachable). ";
+
+  const openAnyway = document.createElement("a");
+  openAnyway.href = target;
+  openAnyway.className = "probe-open-anyway";
+  openAnyway.textContent = "Open anyway";
+
+  status.appendChild(message);
+  status.appendChild(openAnyway);
+}
+
+function startProbe(link) {
+  const status = document.getElementById(link.dataset.probeStatus);
+  const target = link.dataset.probeTarget || link.href;
+
+  link.dataset.probeState = "checking";
+  link.setAttribute("aria-busy", "true");
+  if (status) {
+    status.hidden = true;
+    status.textContent = "";
+  }
+
+  const probe = new Image();
+  let settled = false;
+
+  const timer = window.setTimeout(() => finish(false), PROBE_TIMEOUT_MS);
+
+  function finish(online) {
+    if (settled) return;
+    settled = true;
+    window.clearTimeout(timer);
+    probe.onload = null;
+    probe.onerror = null;
+
+    // Reset so a later click probes again.
+    delete link.dataset.probeState;
+    link.removeAttribute("aria-busy");
+
+    if (online) {
+      window.location.assign(target);
+      return;
+    }
+    if (status) showOffline(link, status, target);
+  }
+
+  probe.onload = () => finish(true);
+  probe.onerror = () => finish(false);
+  probe.src = probeUrl(link.dataset.probeSrc);
+}
+
+// Delegated in the capture phase: the collapsible row handler is attached to the
+// row itself, so it would run before a bubble-phase document handler and toggle
+// the description on every project click.
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const link = event.target.closest("a[data-probe-src]");
+  if (!link) return;
+
+  // Keep the old behaviour: a click on the project name never toggles its description.
+  event.stopPropagation();
+
+  // Modifier or non-primary clicks keep native link behaviour (open in new tab/window).
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+  event.preventDefault();
+
+  // Ignores repeated clicks while a probe for this project is still running.
+  if (link.dataset.probeState === "checking") return;
+
+  startProbe(link);
+}, true);

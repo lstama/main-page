@@ -197,3 +197,58 @@ button:hover {
 .anim-slide-in {
   animation: slideInUp 0.3s forwards ease;
 }
+
+/* Availability probe: project name rendered as a link keeps the collapsible-bar look */
+a.collapsible-left {
+  display: block;
+  border-bottom: 0;
+}
+
+a.collapsible-left:focus-visible {
+  outline: 2px solid #1b4f72;
+  outline-offset: -4px;
+}
+
+/* Spinner while the availability probe runs */
+.collapsible-left[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-left: 0.5em;
+  vertical-align: -0.05em;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: probe-spin 0.8s linear infinite;
+}
+
+@keyframes probe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible-left[aria-busy="true"]::after {
+    animation: none;
+  }
+}
+
+/* Offline notice shown under a probed project */
+.probe-status {
+  padding: 8px 18px;
+  font-size: 13px;
+  color: #7a3e00;
+  background-color: #fff4e5;
+  border-radius: 4px;
+}
+
+.probe-status[hidden] {
+  display: none;
+}
+
+.probe-status .probe-open-anyway {
+  color: #0056b3;
+  white-space: nowrap;
+}

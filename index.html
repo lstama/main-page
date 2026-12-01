@@ -57,13 +57,16 @@
             <h1>Hello World</h1>
             <div role="button" class="collapsible row">
                 <div role="button" class="collapsible-right">?</div>
-                <div role="button" class="collapsible-left"
-                    onclick="location.href='http://card.tama.id';event.stopPropagation();">Cardtalogue</div>
+                <a class="collapsible-left" href="https://card.tama.id"
+                    data-probe-src="https://card.tama.id/vite.svg"
+                    data-probe-target="https://card.tama.id"
+                    data-probe-status="cardtalogue-status">Cardtalogue</a>
             </div>
             <div class="content">
                 <p>A Trading Card Game (TCG) catalogue project for displaying card collection, trading, and managing
                     card storage.</p>
             </div>
+            <div class="probe-status" id="cardtalogue-status" role="status" aria-live="polite" hidden></div>
             <br>
             <div role="button" class="collapsible row">
                 <div role="button" class="collapsible-right">?</div>
@@ -88,13 +91,15 @@
             <br>
             <div role="button" class="collapsible row">
                 <div role="button" class="collapsible-right">?</div>
-                <div role="button" class="collapsible-left"
-                    onclick="location.href='http://grafana.tama.id';event.stopPropagation();">
-                    Grafana Dashboard</div>
+                <a class="collapsible-left" href="https://grafana.tama.id"
+                    data-probe-src="https://grafana.tama.id/public/img/fav32.png"
+                    data-probe-target="https://grafana.tama.id"
+                    data-probe-status="grafana-status">Grafana Dashboard</a>
             </div>
             <div class="content">
                 <p>Observability for VPS Kubernetes Homelab, protected by Single Sign On with 2FA.</p>
             </div>
+            <div class="probe-status" id="grafana-status" role="status" aria-live="polite" hidden></div>
             <div class="toggle" id="toggle-back">Static Project</div>
         </div>
     </div>
